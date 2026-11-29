@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="9番捕手への代打と1番左翼の交代を、36打席の打順表と9回の得点シミュレーションで検証する。"><title>打順設計室｜ダブルスイッチ・シミュレーター</title><link rel="stylesheet" href="style.css"><script defer src="data.js"></script><script defer src="model.js"></script><script defer src="switch.js"></script><script defer src="app.js"></script></head>
+<body><header><div class="wrap brand"><span class="diamond" aria-hidden="true">◆</span>打順設計室 <span class="tag">野球戦略シミュレーター</span></div></header>
+<main class="wrap"><div class="lead"><p class="kicker">起用シミュレーション</p><h1>9番に代打、<br class="mobile">1番で守備交代。</h1><p>先発左翼の次の打席を残しながら、守備型捕手の打席を攻撃型の控え左翼に渡す。交代のタイミングで何が変わるかを試せます。</p></div>
+<div class="layout"><aside><h2>起用条件</h2>
+<label>交代を使う打順<select id="plan"><option value="1">9番のみ</option><option value="2">9番・8番</option><option value="3">9番・8番・7番</option><option value="0">先発のまま</option></select></label>
+<label>36打席例の攻撃終了<select id="timing"><option value="after">1番の第3打席が終わった後</option><option value="early">9番の代打で3アウト</option></select></label>
+<label>ベンチ入り<select id="missing"><option value="">予定の控え全員が出場可能</option><option value="cB">控え捕手Bが欠場</option><option value="lfB">控え左翼Bが欠場</option></select></label>
+<label for="shift">左翼A・Bの単打確率 <output id="shiftValue" for="shift">16%</output></label><input id="shift" type="range" min="-5" max="5" step="1" value="0"><small>アウトの確率と振り替えます。若手の成長幅を仮定する入力です。</small>
+<button type="button" id="reset">初期条件に戻す</button></aside>
+<div><nav aria-label="検証画面"><button aria-pressed="true" data-tab="allocation">36打席の配分</button><button aria-pressed="false" data-tab="simulation">9回の得点比較</button><button aria-pressed="false" data-tab="squad">編成・検証</button></nav>
+<section id="allocation"><div class="board"><div><small>左翼の選手</small><strong id="lf"></strong><span>打席</span></div><div><small>捕手の選手</small><strong id="catcher"></strong><span>打席</span></div><div><small>出場した控え</small><strong id="used"></strong><span>人</span></div></div>
+<p id="explain" class="info" role="status"></p><h2>打順別の担当</h2><div class="scroll"><table><caption>各打順が4打席ずつ回った例</caption><thead><tr><th>打順</th><th>第1打席</th><th>第2打席</th><th>第3打席</th><th>第4打席</th></tr></thead><tbody id="lineups"></tbody></table></div>
+<details open><summary>1番の打者と交代の経過</summary><ol id="events"></ol></details></section>
+<section id="simulation" hidden><h2>同じ乱数で4,000試合ずつ比較</h2><p>各試合で27アウトまで打席を回し、3アウトごとに実際に守備へ移ります。打順が何巡するかも試合ごとに変わります。</p><div class="board"><div><small>交代なし</small><strong id="baseline"></strong><span>点／試合</span></div><div><small>選択中の起用</small><strong id="strategy"></strong><span>点／試合</span></div><div><small>得点差</small><strong id="change"></strong><span>点／試合</span></div></div><p id="uncertainty" class="info"></p><h3>平均の打席配分</h3><p id="meanPA"></p><p>上の「36打席例の攻撃終了」はこの試算には使いません。相手打線、投手交代、守備による失点・故障率はモデル外です。</p></section>
+<section id="squad" hidden><h2>必要な控えと守備位置</h2><p>2〜6番は全打席固定。9番の案は左翼2人・捕手2人で実行します。8・7番まで使う場合は、次の控えと守備適性を仮定します。</p><ol class="rotations"><li>9番捕手Aの第2打席に左翼B。次の守備で1番の左翼Aを捕手Bに交代。</li><li>8番遊撃Aの第3打席に捕手C。次の守備で1番の捕手Bを遊撃Bに交代。</li><li>7番中堅Aの第4打席に遊撃C。次の守備で1番の遊撃Bを中堅Bに交代。</li></ol><p>前の交代が守備で完了し、次に必要な2人がベンチにいるときだけ実行します。退いた選手は再出場しません。</p>
+<h3>育成・編成で次に測ること</h3><p>若手が得た打席と、守備固めのために使った控え人数を並べて比較します。年俸を抑えられるかは候補選手の契約額、守備範囲の効果は守備機会と失点、けがへの備えは各位置の代替要員が分かってから評価します。</p>
+<h3>実在の打順で計算を検算</h3><p id="historic"></p><p class="sources"><a href="https://npb.jp/scores/2026/1003/m-h-25/box.html">NPB公式の当日打順</a> · <a href="https://npb.jp/bis/2026/stats/idb1_m.html">2026年一軍打撃成績</a></p></section>
+<details><summary>打撃モデルと前提</summary><p>交代シナリオの選手・能力は架空です。四死球は押し出し、単打で二塁走者が60%、二塁打で一塁走者が40%の確率で生還します。その他は安打の塁数だけ進む設定です。アウト時は走者据え置きとし、併殺・盗塁・犠打・犠飛の進塁は省略します。両軍の攻守を含む勝率への換算は行っていません。</p><div class="scroll"><table><caption>100打席当たりの初期設定</caption><thead><tr><th>選手タイプ</th><th>アウト</th><th>四死球</th><th>単打</th><th>二塁打</th><th>三塁打</th><th>本塁打</th></tr></thead><tbody id="profiles"></tbody></table></div></details>
+</div></div></main><footer class="wrap">個人制作の分析ポートフォリオ · <a href="https://www.marines.co.jp/corp/careers/">参考にした球団の募集要項</a></footer></body></html>
